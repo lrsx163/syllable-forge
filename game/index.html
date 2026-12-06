@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syllable Forge — chain syllables, stoke the heat</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- ===== Title screen: the pitch, the rules, the controls, the twist ===== -->
+  <section id="screen-title" class="screen">
+    <header class="title-head">
+      <svg class="title-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1.5-1-2.5-1-4 2.5 1.5 4 4 4 6.5A6 6 0 0 1 6 13.5C6 8 10.5 6 12 2z"/></svg>
+      <h1>SYLLABLE FORGE</h1>
+      <p class="tagline">Chain syllables into words. Keep the forge hot. Beat the clock.</p>
+    </header>
+
+    <div class="demo-chain" aria-hidden="true">
+      <span class="tile demo-tile">moon</span><span class="anvil-plus">+</span>
+      <span class="tile demo-tile">light</span><span class="demo-arrow">=</span>
+      <span class="demo-word">moonlight</span><span class="demo-points">+18</span>
+    </div>
+
+    <div class="howto">
+      <h2>How to play</h2>
+      <ul>
+        <li><strong>Chain syllables, not letters.</strong> Pick tiles from the rack to build a word on the anvil — <em>moon + light</em>, <em>un + kind + ness</em>. Two or more tiles, and it must be a real word. The anvil tells you live whether your chain is one.</li>
+        <li><strong>Longer chains pay far more.</strong> A word scores its letters × its tiles, so a three-syllable forge beats three quick ones. <span class="ember-word">Ember tiles</span> glow: their letters count double.</li>
+        <li><strong>The twist: heat.</strong> Every forged word stokes the forge. Hotter means a bigger multiplier — up to <strong>×2 when Blazing</strong> — but heat cools every second, and forging a non-word cracks your streak and lets heat escape. Speed and accuracy keep the fire up.</li>
+        <li><strong>90 seconds.</strong> Forge as many words as you can. Five in a row earns a streak bonus. The hint under the rack counts the words still hiding in it; Shuffle swaps three tiles for a little heat.</li>
+      </ul>
+      <p class="controls"><strong>Controls:</strong> click tiles, or press <kbd>1</kbd>–<kbd>9</kbd> to pick · <kbd>Enter</kbd> forge · <kbd>Backspace</kbd> take a tile back · <kbd>Esc</kbd> clear · <kbd>S</kbd> shuffle. Click an anvil tile to put it back.</p>
+    </div>
+
+    <button id="btn-start" class="btn btn-big">Light the forge</button>
+    <p id="best-score-title" class="best-line"></p>
+  </section>
+
+  <!-- ===== Game screen ===== -->
+  <section id="screen-game" class="screen hidden">
+    <header class="hud">
+      <div class="hud-brand">SYLLABLE FORGE</div>
+      <div class="hud-score">Score <span id="score-value">0</span></div>
+      <div class="hud-streak">
+        <svg id="streak-flame" class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9a3 3 0 0 0 6 0c0-1.5-1-2.5-1-4 2.5 1.5 4 4 4 6.5A6 6 0 0 1 6 13.5C6 8 10.5 6 12 2z"/></svg>
+        <span id="streak-count"></span>
+      </div>
+      <div class="hud-timer"><span id="timer-text">90s</span></div>
+    </header>
+    <div class="timer-bar"><div id="timer-fill"></div></div>
+
+    <div class="heat-row">
+      <span class="heat-caption">Forge heat</span>
+      <div class="heat-bar"><div id="heat-fill" data-tier="cold"></div></div>
+      <span id="heat-label" class="heat-label">Cold</span>
+      <span id="heat-mult" class="heat-mult">x1</span>
+    </div>
+
+    <div id="anvil-panel" class="anvil-panel">
+      <div id="anvil" class="anvil"></div>
+      <p id="anvil-verdict" class="verdict neutral">Chain 2 or more syllables, then forge.</p>
+      <div class="anvil-actions">
+        <button id="btn-forge" class="btn btn-forge" disabled>Forge it!</button>
+        <button id="btn-clear" class="btn btn-ghost" disabled>Clear</button>
+        <button id="btn-shuffle" class="btn btn-ghost">Shuffle (−5 heat)</button>
+      </div>
+      <div id="floater-layer" class="floater-layer"></div>
+    </div>
+
+    <div id="rack" class="rack"></div>
+    <p class="hint-line"><span id="hint-count">0</span> words hide in this rack · ember tiles count double</p>
+
+    <div id="ticker" class="ticker"></div>
+
+    <footer class="game-foot">
+      <button id="btn-quit" class="btn btn-small">Back to title</button>
+      <button id="btn-mute" class="btn btn-small">Sound: on</button>
+    </footer>
+  </section>
+
+  <!-- ===== Results screen ===== -->
+  <section id="screen-results" class="screen hidden">
+    <h2 class="results-title">The forge cools…</h2>
+    <div id="res-stars" class="res-stars"></div>
+    <p class="res-score-line">Score <span id="res-score">0</span></p>
+    <p id="res-best" class="best-line"></p>
+    <div class="res-stats">
+      <div class="res-stat"><span class="res-stat-label">Words forged</span><span id="res-words-count" class="res-stat-value">0</span></div>
+      <div class="res-stat"><span class="res-stat-label">Best word</span><span id="res-best-word" class="res-stat-value res-best-word">—</span><span id="res-best-word-points" class="res-stat-sub"></span></div>
+      <div class="res-stat"><span class="res-stat-label">Longest chain</span><span id="res-longest" class="res-stat-value">—</span></div>
+      <div class="res-stat"><span class="res-stat-label">Best streak</span><span id="res-streak" class="res-stat-value">0</span></div>
+    </div>
+    <h3 class="res-words-title">Your words</h3>
+    <div id="res-word-list" class="ticker res-words"></div>
+    <div class="res-actions">
+      <button id="btn-again" class="btn btn-big">Forge again</button>
+      <button id="btn-title" class="btn btn-ghost">Back to title</button>
+    </div>
+  </section>
+
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
